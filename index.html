@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>VStars Store</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        :root {
+            --glass: rgba(35, 38, 47, 0.62);
+            --glass-border: rgba(255, 255, 255, 0.14);
+            --accent: #3b82f6;
+            --text: #ffffff;
+            --subtext: rgba(255, 255, 255, 0.65);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+        body {
+            background-color: #0b0d12;
+            background-image: url('bg.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: var(--text);
+            min-height: 100vh;
+            padding: 14px 14px 88px 14px;
+            overflow-x: hidden;
+        }
+        body::before {
+            content: ""; position: fixed; inset: 0;
+            background: rgba(10, 12, 18, 0.45);
+            z-index: -1;
+        }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+        .user-info { display: flex; align-items: center; gap: 10px; }
+        .avatar { width: 40px; height: 40px; border-radius: 50%; background: #2c313d; display: flex; align-items: center; justify-content: center; font-weight: bold; border: 1px solid var(--glass-border); overflow: hidden; }
+        .avatar img { width: 100%; height: 100%; object-fit: cover; }
+        .shop-badge { font-size: 11px; color: #60a5fa; font-weight: 700; letter-spacing: 0.4px; }
+        .user-name { font-size: 15px; font-weight: 700; }
+        .card-pill { background: var(--glass); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid var(--glass-border); padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .glass-card {
+            background: var(--glass);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 16px;
+            transition: transform 0.12s ease, background 0.12s ease;
+            cursor: pointer;
+        }
+        .glass-card:active { transform: scale(0.96); background: rgba(55, 60, 75, 0.75); }
+        .icon-box { width: 42px; height: 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 22px; margin-bottom: 12px; }
+        .ic-purple { background: linear-gradient(135deg, #6366f1, #4f46e5); }
+        .ic-pink { background: linear-gradient(135deg, #ec4899, #f43f5e); }
+        .ic-orange { background: linear-gradient(135deg, #f59e0b, #ea580c); }
+        .ic-blue { background: linear-gradient(135deg, #3b82f6, #2563eb); }
+        .ic-green { background: linear-gradient(135deg, #10b981, #059669); }
+        .ic-violet { background: linear-gradient(135deg, #8b5cf6, #6d28d9); }
+        .card-title { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+        .card-sub { font-size: 12px; color: var(--subtext); line-height: 1.3; }
+
+        .screen { display: none; animation: fadeIn 0.2s ease; }
+        .screen.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+        .sec-header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+        .back-btn { background: var(--glass); border: 1px solid var(--glass-border); color: #fff; width: 36px; height: 36px; border-radius: 12px; font-size: 18px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+        .sec-title { font-size: 20px; font-weight: 800; }
+
+        .input-group { margin-bottom: 14px; }
+        .input-label { font-size: 11px; font-weight: 700; color: #60a5fa; text-transform: uppercase; margin-bottom: 6px; letter-spacing: 0.5px; }
+        .input-row { display: flex; gap: 8px; }
+        .glass-input {
+            width: 100%; background: var(--glass); backdrop-filter: blur(16px); border: 1px solid var(--glass-border);
+            border-radius: 14px; padding: 13px 14px; color: #fff; font-size: 15px; outline: none;
+        }
+        .self-btn {
+            background: var(--glass); border: 1px solid var(--glass-border); color: #fff; padding: 0 14px;
+            border-radius: 14px; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer;
+        }
+
+        .list-col { display: flex; flex-direction: column; gap: 10px; }
+        .list-item {
+            background: var(--glass); backdrop-filter: blur(16px); border: 1px solid var(--glass-border);
+            border-radius: 16px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; cursor: pointer;
+        }
+        .list-item.selected, .grid-item.selected { border: 2px solid #3b82f6; background: rgba(59, 130, 246, 0.22); }
+        .item-left { display: flex; align-items: center; gap: 12px; }
+        .item-name { font-size: 15px; font-weight: 700; }
+        .item-desc { font-size: 12px; color: var(--subtext); }
+        .item-price { font-size: 15px; font-weight: 800; color: #fff; }
+
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .grid-item {
+            background: var(--glass); backdrop-filter: blur(16px); border: 1px solid var(--glass-border);
+            border-radius: 16px; padding: 12px 8px; text-align: center; cursor: pointer;
+        }
+        .grid-emoji { font-size: 32px; margin-bottom: 8px; }
+        .price-pill { background: rgba(0,0,0,0.45); padding: 4px 8px; border-radius: 10px; font-size: 12px; font-weight: 700; display: inline-block; }
+
+        .buy-bar {
+            position: fixed; bottom: 76px; left: 14px; right: 14px;
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: #fff; border: none; border-radius: 16px; padding: 15px;
+            font-size: 16px; font-weight: 700; text-align: center;
+            box-shadow: 0 8px 24px rgba(37, 99, 235, 0.45);
+            display: none; cursor: pointer; z-index: 50;
+        }
+
+        .bottom-nav {
+            position: fixed; bottom: 10px; left: 14px; right: 14px; height: 58px;
+            background: rgba(22, 25, 33, 0.85); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border); border-radius: 22px;
+            display: flex; justify-content: space-around; align-items: center; z-index: 100;
+        }
+        .nav-btn { display: flex; flex-direction: column; align-items: center; gap: 3px; color: var(--subtext); font-size: 11px; font-weight: 600; cursor: pointer; }
+        .nav-btn.active { color: #60a5fa; }
+        .nav-icon { font-size: 18px; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div class="user-info">
+            <div class="avatar" id="userAvatar">V</div>
+            <div>
+                <div class="shop-badge">★ VStars (@vife_stars)</div>
+                <div class="user-name" id="userName">Покупатель</div>
+            </div>
+        </div>
+        <div class="card-pill">💳 Uzcard / Humo</div>
+    </div>
+
+    <div id="scr-home" class="screen active">
+        <div class="grid-2">
+            <div class="glass-card" onclick="openSec('stars')">
+                <div class="icon-box ic-purple">⭐️</div>
+                <div class="card-title">Купить Stars</div>
+                <div class="card-sub">Моментально по @username</div>
+            </div>
+            <div class="glass-card" onclick="openSec('prem')">
+                <div class="icon-box ic-pink">💎</div>
+                <div class="card-title">Купить Premium</div>
+                <div class="card-sub">Подписка подарком</div>
+            </div>
+            <div class="glass-card" onclick="openSec('gift')">
+                <div class="icon-box ic-orange">🎁</div>
+                <div class="card-title">Купить Gift</div>
+                <div class="card-sub">Отправьте подарок другу</div>
+            </div>
+            <div class="glass-card" onclick="openSec('nft')">
+                <div class="icon-box ic-blue">🖼</div>
+                <div class="card-title">NFT шоп</div>
+                <div class="card-sub">Редкие коллекционные</div>
+            </div>
+            <div class="glass-card" onclick="openSec('pubg')">
+                <div class="icon-box ic-green">🎮</div>
+                <div class="card-title">Купить PUBG UC</div>
+                <div class="card-sub">Пополнение по Player ID</div>
+            </div>
+            <div class="glass-card" onclick="openSec('nums')">
+                <div class="icon-box ic-violet">📱</div>
+                <div class="card-title">Вирт. номера</div>
+                <div class="card-sub">40+ стран, SMS-коды</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="scr-stars" class="screen">
+        <div class="sec-header">
+            <div class="back-btn" onclick="goHome()">←</div>
+            <div class="sec-title">⭐️ Купить Stars</div>
+        </div>
+        <div class="input-group">
+            <div class="input-label">1. Кому отправить?</div>
+            <div class="input-row">
+                <input type="text" id="inp-stars" class="glass-input" placeholder="@username">
+                <button class="self-btn" onclick="fillSelf('inp-stars')">👤 Себе</button>
+            </div>
+        </div>
+        <div class="input-label">2. Выберите пакет (1 ⭐ = 220 сум)</div>
+        <div class="list-col" id="list-stars"></div>
+        <div style="margin-top:10px;">
+            <input type="number" id="custom-stars-inp" class="glass-input" placeholder="Или введите своё кол-во (от 50)..." oninput="selectCustomStars(this.value)">
+        </div>
+    </div>
+
+    <div id="scr-prem" class="screen">
+        <div class="sec-header">
+            <div class="back-btn" onclick="goHome()">←</div>
+            <div class="sec-title">💎 Купить Premium</div>
+        </div>
+        <div class="input-group">
+            <div class="input-label">1. Кому подарить?</div>
+            <div class="input-row">
+                <input type="text" id="inp-prem" class="glass-input" placeholder="@username">
+                <button class="self-btn" onclick="fillSelf('inp-prem')">👤 Себе</button>
+            </div>
+        </div>
+        <div class="input-label">2. Выберите срок</div>
+        <div class="list-col" id="list-prem"></div>
+    </div>
+
+    <div id="scr-gift" class="screen">
+        <div class="sec-header">
+            <div class="back-btn" onclick="goHome()">←</div>
+            <div class="sec-title">🎁 Купить Gift</div>
+        </div>
+        <div class="input-group">
+            <div class="input-label">1. Кому отправить?</div>
+            <div class="input-row">
+                <input type="text" id="inp-gift" class="glass-input" placeholder="@username">
+                <button class="self-btn" onclick="fillSelf('inp-gift')">👤 Себе</button>
+            </div>
+        </div>
+        <div class="input-label">2. Выберите подарок</div>
+        <div class="grid-3" id="list-gift"></div>
+    </div>
+
+    <div id="scr-nft" class="screen">
+        <div class="sec-header">
+            <div class="back-btn" onclick="goHome()">←</div>
+            <div class="sec-title">🖼 NFT шоп</div>
+        </div>
+        <div class="input-group">
+            <div class="input-label">1. Ваш @username для передачи NFT</div>
+            <div class="input-row">
+                <input type="text" id="inp-nft" class="glass-input" placeholder="@username">
+                <button class="self-btn" onclick="fillSelf('inp-nft')">👤 Себе</button>
+            </div>
+        </div>
+        <div class="grid-2" id="list-nft"></div>
+    </div>
+
+    <div id="scr-pubg" class="screen">
+        <div class="sec-header">
+            <div class="back-btn" onclick="goHome()">←</div>
+            <div class="sec-title">🎮 Купить PUBG UC</div>
+        </div>
+        <div class="input-group">
+            <div class="input-label">1. Введите Player ID</div>
+            <input type="number" id="inp-pubg" class="glass-input" placeholder="Например: 5123456789">
+        </div>
+        <div class="input-label">2. Выберите пакет UC</div>
+        <div class="list-col" id="list-pubg"></div>
+    </div>
+
+    <div id="scr-nums" class="screen">
+        <div class="sec-header">
+            <div class="back-btn" onclick="goHome()">←</div>
+            <div class="sec-title">📱 Виртуальные номера</div>
+        </div>
+        <div class="list-col" id="list-nums"></div>
+    </div>
+
+    <div id="scr-profile" class="screen">
+        <div class="sec-header">
+            <div class="back-btn" onclick="goHome()">←</div>
+            <div class="sec-title">👤 О магазине VStars</div>
+        </div>
+        <div class="list-col">
+            <div class="glass-card">
+                <div class="card-title">⚡️ Как быстро приходят заказы?</div>
+                <div class="card-sub">Обычно выдача занимает 2–5 минут после отправки скриншота чека в бота @vife_stars.</div>
+            </div>
+            <div class="glass-card">
+                <div class="card-title">🔒 Нужен ли вход в аккаунт?</div>
+                <div class="card-sub">Нет, всё отправляется официально по вашему @username или Player ID.</div>
+            </div>
+        </div>
+    </div>
+
+    <button class="buy-bar" id="buyBtn" onclick="submitOrder()">Оформить заказ</button>
+
+    <div class="bottom-nav">
+        <div class="nav-btn active" onclick="goHome()"><div class="nav-icon">🏠</div>Главная</div>
+        <div class="nav-btn" onclick="openSec('nft')"><div class="nav-icon">💎</div>NFT</div>
+        <div class="nav-btn" onclick="openSec('nums')"><div class="nav-icon">📱</div>Номера</div>
+        <div class="nav-btn" onclick="openSec('profile')"><div class="nav-icon">👤</div>Помощь</div>
+    </div>
+
+<script>
+    const tg = window.Telegram.WebApp;
+    tg.expand();
+
+    if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+        const u = tg.initDataUnsafe.user;
+        document.getElementById('userName').innerText = u.first_name + (u.username ? ` (@${u.username})` : '');
+        if (u.photo_url) document.getElementById('userAvatar').innerHTML = `<img src="${u.photo_url}">`;
+    }
+
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function iosTap() {
+        if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+        try {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(1100, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(300, audioCtx.currentTime + 0.025);
+            gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.025);
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.start(); osc.stop(audioCtx.currentTime + 0.025);
+        } catch(e) {}
+    }
+
+    const DATA = {
+        stars: [
+            { name: "50 Stars", price: 11000 },
+            { name: "100 Stars", price: 22000 },
+            { name: "250 Stars", price: 55000 },
+            { name: "500 Stars", price: 110000 },
+            { name: "1000 Stars", price: 220000 }
+        ],
+        prem: [
+            { name: "Premium 3 мес", desc: "55 000 сум / мес", price: 165000 },
+            { name: "Premium 6 мес", desc: "Выгодно • 36 600 сум / мес", price: 220000 },
+            { name: "Premium 12 мес", desc: "Максимум • 32 900 сум / мес", price: 395000 }
+        ],
+        gift: [
+            { emoji: "💝", name: "Сердце (15⭐)", price: 3500 },
+            { emoji: "🧸", name: "Мишка (15⭐)", price: 3500 },
+            { emoji: "🎁", name: "Подарок (25⭐)", price: 5800 },
+            { emoji: "🌹", name: "Роза (25⭐)", price: 5800 },
+            { emoji: "🎂", name: "Торт (50⭐)", price: 11500 },
+            { emoji: "💐", name: "Букет (50⭐)", price: 11500 },
+            { emoji: "🚀", name: "Ракета (50⭐)", price: 11500 },
+            { emoji: "🍾", name: "Бутылка (50⭐)", price: 11500 },
+            { emoji: "🏆", name: "Кубок (100⭐)", price: 22500 },
+            { emoji: "💍", name: "Кольцо (100⭐)", price: 22500 },
+            { emoji: "💎", name: "Алмаз (100⭐)", price: 22500 }
+        ],
+        nft: [
+            { emoji: "📅", name: "Desk Calendar #260699", price: 112000 },
+            { emoji: "🚬", name: "Snoop Cigar #57186", price: 495000 },
+            { emoji: "🍭", name: "Candy Cane #77852", price: 190000 },
+            { emoji: "🖤", name: "Trapped Heart #13827", price: 330000 },
+            { emoji: "⚔️", name: "Light Sword #64188", price: 135000 },
+            { emoji: "🏅", name: "Victory Medal #66026", price: 112000 },
+            { emoji: "🌙", name: "Faith Amulet #15230", price: 145000 },
+            { emoji: "🥇", name: "Victory Medal #2990", price: 112000 },
+            { emoji: "🥚", name: "Easter Egg #129269", price: 85000 },
+            { emoji: "🏮", name: "Mirage Lamp #56308", price: 112000 },
+            { emoji: "🧁", name: "Mousse Cake #85811", price: 440000 },
+            { emoji: "🎩", name: "Top Hat #17954", price: 330000 },
+            { emoji: "🍬", name: "Lol Pop #11569", price: 168000 },
+            { emoji: "🌸", name: "Sakura Flower #7520", price: 430000 },
+            { emoji: "🔔", name: "Sleigh Bell #8804", price: 330000 },
+            { emoji: "🫙", name: "Restless Jar #97423", price: 790000 },
+            { emoji: "🐍", name: "Pet Snake #96849", price: 85000 },
+            { emoji: "🍜", name: "Instant Ramen #384503", price: 190000 }
+        ],
+        pubg: [
+            { name: "PUBG 60 UC", price: 13500 },
+            { name: "PUBG 325 UC", price: 66000 },
+            { name: "PUBG 660 UC", price: 132000 },
+            { name: "PUBG 1800 UC", price: 330000 }
+        ],
+        nums: [
+            ["🇧🇩 Бангладеш", 5200], ["🇨🇴 Колумбия", 5200], ["🇮🇩 Индонезия", 5200], ["🇮🇳 Индия", 5200],
+            ["🇲🇲 Мьянма", 5200], ["🇳🇬 Нигерия", 5200], ["🇨🇦 Канада", 5800], ["🇺🇸 США", 5800],
+            ["🇨🇱 Чили", 6000], ["🇹🇿 Танзания", 6000], ["🇾🇪 Йемен", 6000], ["🇨🇳 Китай", 6800],
+            ["🇲🇦 Марокко", 6800], ["🇳🇵 Непал", 6800], ["🇵🇭 Филиппины", 6800], ["🇸🇳 Сенегал", 6800],
+            ["🇬🇳 Гвинея", 7200], ["🇰🇪 Кения", 7200], ["🇩🇿 Алжир", 7700], ["🇵🇰 Пакистан", 7700],
+            ["🇦🇫 Афганистан", 8000], ["🇸🇩 Судан", 8000], ["🇪🇨 Эквадор", 8500], ["🇮🇷 Иран", 8500],
+            ["🇱🇰 Шри-Ланка", 8500], ["🇲🇽 Мексика", 8500], ["🇺🇬 Уганда", 8500], ["🇨🇲 Камерун", 8900],
+            ["🇲🇬 Мадагаскар", 8900], ["🇳🇪 Нигер", 8900], ["🇵🇦 Панама", 8900], ["🇷🇼 Руанда", 8900],
+            ["🇿🇼 Зимбабве", 8900], ["🇧🇷 Бразилия", 9500], ["🇪🇬 Египет", 9500], ["🇬🇧 Великобритания", 9500],
+            ["🇵🇷 Пуэрто-Рико", 9500], ["🇸🇱 Сьерра-Леоне", 9500], ["🇸🇾 Сирия", 9500], ["🇸🇿 Эсватини", 9500],
+            ["🇿🇲 Замбия", 9500], ["🇦🇴 Ангола", 9800], ["🇧🇼 Ботсвана", 9800]
+        ]
+    };
+
+    let selectedOrder = null;
+
+    function fmt(num) { return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " сум"; }
+
+    function renderAll() {
+        document.getElementById('list-stars').innerHTML = DATA.stars.map(x => `
+            <div class="list-item" onclick="pickItem(this, 'Stars', '${x.name}', ${x.price})">
+                <div class="item-left"><span>⭐️</span><div class="item-name">${x.name}</div></div>
+                <div class="item-price">${fmt(x.price)}</div>
+            </div>`).join('');
+
+        document.getElementById('list-prem').innerHTML = DATA.prem.map(x => `
+            <div class="list-item" onclick="pickItem(this, 'Premium', '${x.name}', ${x.price})">
+                <div class="item-left"><span>💎</span><div><div class="item-name">${x.name}</div><div class="item-desc">${x.desc}</div></div></div>
+                <div class="item-price">${fmt(x.price)}</div>
+            </div>`).join('');
+
+        document.getElementById('list-gift').innerHTML = DATA.gift.map(x => `
+            <div class="grid-item" onclick="pickItem(this, 'Gift', '${x.name}', ${x.price})">
+                <div class="grid-emoji">${x.emoji}</div>
+                <div class="price-pill">${fmt(x.price)}</div>
+            </div>`).join('');
+
+        document.getElementById('list-nft').innerHTML = DATA.nft.map(x => `
+            <div class="grid-item" style="padding:14px;" onclick="pickItem(this, 'NFT', '${x.name}', ${x.price})">
+                <div class="grid-emoji">${x.emoji}</div>
+                <div class="item-name" style="font-size:13px; margin-bottom:8px;">${x.name}</div>
+                <div class="price-pill" style="background:#3b82f6;">${fmt(x.price)}</div>
+            </div>`).join('');
+
+        document.getElementById('list-pubg').innerHTML = DATA.pubg.map(x => `
+            <div class="list-item" onclick="pickItem(this, 'PUBG', '${x.name}', ${x.price})">
+                <div class="item-left"><span>🎮</span><div class="item-name">${x.name}</div></div>
+                <div class="item-price">${fmt(x.price)}</div>
+            </div>`).join('');
+
+        document.getElementById('list-nums').innerHTML = DATA.nums.map(x => `
+            <div class="list-item" onclick="pickItem(this, 'Номер', 'Вирт. номер (${x[0]})', ${x[1]})">
+                <div class="item-name">${x[0]}</div>
+                <div class="item-price">${fmt(x[1])} ›</div>
+            </div>`).join('');
+    }
+
+    function openSec(sec) {
+        iosTap();
+        selectedOrder = null;
+        document.getElementById('buyBtn').style.display = 'none';
+        document.querySelectorAll('.selected').forEach(el => el.classList.remove('selected'));
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById('scr-' + sec).classList.add('active');
+    }
+
+    function goHome() { openSec('home'); }
+
+    function fillSelf(inputId) {
+        iosTap();
+        const u = tg.initDataUnsafe?.user?.username;
+        if (u) document.getElementById(inputId).value = '@' + u;
+        else tg.showAlert('У вас не установлен @username в настройках Telegram');
+    }
+
+    function pickItem(el, category, name, price) {
+        iosTap();
+        document.querySelectorAll('.selected').forEach(item => item.classList.remove('selected'));
+        el.classList.add('selected');
+        selectedOrder = { category, name, price };
+        const btn = document.getElementById('buyBtn');
+        btn.innerText = `Купить ${name} • ${fmt(price)}`;
+        btn.style.display = 'block';
+    }
+
+    function selectCustomStars(val) {
+        const count = parseInt(val);
+        const btn = document.getElementById('buyBtn');
+        if (count >= 50 && count <= 20000) {
+            document.querySelectorAll('.selected').forEach(item => item.classList.remove('selected'));
+            const price = count * 220;
+            selectedOrder = { category: 'Stars', name: `${count} Stars`, price };
+            btn.innerText = `Купить ${count} Stars • ${fmt(price)}`;
+            btn.style.display = 'block';
+        } else {
+            btn.style.display = 'none';
+        }
+    }
+
+    function submitOrder() {
+        iosTap();
+        if (!selectedOrder) return;
+        let target = "Не требуется";
+        if (selectedOrder.category === 'Stars') target = document.getElementById('inp-stars').value.trim();
+        if (selectedOrder.category === 'Premium') target = document.getElementById('inp-prem').value.trim();
+        if (selectedOrder.category === 'Gift') target = document.getElementById('inp-gift').value.trim();
+        if (selectedOrder.category === 'NFT') target = document.getElementById('inp-nft').value.trim();
+        if (selectedOrder.category === 'PUBG') target = document.getElementById('inp-pubg').value.trim();
+
+        if (selectedOrder.category !== 'Номер' && target.length < 3) {
+            return tg.showAlert('Пожалуйста, укажите получателя (@username или Player ID)!');
+        }
+
+        selectedOrder.target = target;
+        tg.sendData(JSON.stringify(selectedOrder));
+    }
+
+    renderAll();
+</script>
+</body>
+</html>
