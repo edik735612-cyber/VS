@@ -327,5 +327,120 @@
     function fmt(num) {
         return String(Math.round(num)).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " сум";
     }
-    function
+    function openSec(sec) {
+        tap();
+        selectedOrder = null;
+        document.getElementById('buyBtn').style.display = 'none';
+        document.querySelectorAll('.selected').forEach(function (el) { el.classList.remove('selected'); });
+        document.querySelectorAll('.screen').forEach(function (s) { s.classList.remove('active'); });
+        var target = document.getElementById('scr-' + sec);
+        if (target) target.classList.add('active');
+        document.querySelectorAll('.nav-btn').forEach(function (b) {
+            b.classList.toggle('active', b.getAttribute('data-sec') === sec);
+        });
+    }
+
+    function fillSelf(inputId) {
+        tap();
+        if (username) document.getElementById(inputId).value = '@' + username;
+        else alertMsg('У вас не установлен @username');
+    }
+
+    function pickItem(el, category, name, price) {
+        tap();
+        document.querySelectorAll('.selected').forEach(function (item) { item.classList.remove('selected'); });
+        el.classList.add('selected');
+        selectedOrder = { category: category, name: name, price: price };
+        var btn = document.getElementById('buyBtn');
+        btn.textContent = 'Купить ' + name + ' • ' + fmt(price);
+        btn.style.display = 'block';
+    }
+
+    function starsPrice(count) {
+        if (count === 50) return 11600;
+        if (count >= 1000) return Math.round(count * 215);
+        if (count >= 500) return Math.round(count * 216);
+        return count * 220;
+    }
+
+    function renderAll() {
+        document.getElementById('list-stars').innerHTML = DATA.stars.map(function (x) {
+            return '<div class="list-item" data-cat="Stars" data-name="' + x.name + '" data-price="' + x.price + '"><div class="item-left"><span>⭐️</span><div class="item-name">' + x.name + '</div></div><div class="item-price">' + fmt(x.price) + '</div></div>';
+        }).join('');
+        document.getElementById('list-prem').innerHTML = DATA.prem.map(function (x) {
+            return '<div class="list-item" data-cat="Premium" data-name="' + x.name + '" data-price="' + x.price + '"><div class="item-left"><span>💎</span><div><div class="item-name">' + x.name + '</div><div class="item-desc">' + x.desc + '</div></div></div><div class="item-price">' + fmt(x.price) + '</div></div>';
+        }).join('');
+        document.getElementById('list-gift').innerHTML = DATA.gift.map(function (x) {
+            return '<div class="grid-item" data-cat="Gift" data-name="' + x.name + '" data-price="' + x.price + '"><div class="grid-emoji">' + x.emoji + '</div><div class="price-pill">' + fmt(x.price) + '</div></div>';
+        }).join('');
+        document.getElementById('list-nft').innerHTML = DATA.nft.map(function (x) {
+            return '<div class="grid-item" style="padding:14px;" data-cat="NFT" data-name="' + x.name + '" data-price="' + x.price + '"><div class="grid-emoji">' + x.emoji + '</div><div class="item-name" style="font-size:13px;margin-bottom:8px;">' + x.name + '</div><div class="price-pill" style="background:#3b82f6;">' + fmt(x.price) + '</div></div>';
+        }).join('');
+        document.getElementById('list-pubg').innerHTML = DATA.pubg.map(function (x) {
+            return '<div class="list-item" data-cat="PUBG" data-name="' + x.name + '" data-price="' + x.price + '"><div class="item-left"><span>🎮</span><div class="item-name">' + x.name + '</div></div><div class="item-price">' + fmt(x.price) + '</div></div>';
+        }).join('');
+        document.getElementById('list-nums').innerHTML = DATA.nums.map(function (x) {
+            return '<div class="list-item" data-cat="Номер" data-name="Вирт. номер (' + x[0] + ')" data-price="' + x[1] + '"><div class="item-name">' + x[0] + '</div><div class="item-price">' + fmt(x[1]) + '</div></div>';
+        }).join('');
+    }
+
+    document.body.addEventListener('click', function (ev) {
+        var sec = ev.target.closest('[data-sec]');
+        if (sec && sec.getAttribute('data-sec')) {
+            openSec(sec.getAttribute('data-sec'));
+            return;
+        }
+        if (ev.target.closest('[data-home]')) { openSec('home'); return; }
+        var selfBtn = ev.target.closest('[data-self]');
+        if (selfBtn) { fillSelf(selfBtn.getAttribute('data-self')); return; }
+        var item = ev.target.closest('[data-cat]');
+        if (item) {
+            pickItem(item, item.getAttribute('data-cat'), item.getAttribute('data-name'), Number(item.getAttribute('data-price')));
+        }
+    });
+
+    document.getElementById('custom-stars-inp').addEventListener('input', function () {
+        var count = parseInt(this.value, 10);
+        var btn = document.getElementById('buyBtn');
+        if (count >= 50 && count <= 20000) {
+            document.querySelectorAll('.selected').forEach(function (item) { item.classList.remove('selected'); });
+            var price = starsPrice(count);
+            selectedOrder = { category: 'Stars', name: count + ' Stars', price: price };
+            btn.textContent = 'Купить ' + count + ' Stars • ' + fmt(price);
+            btn.style.display = 'block';
+        } else {
+            btn.style.display = 'none';
+            selectedOrder = null;
+        }
+    });
+
+    document.getElementById('buyBtn').addEventListener('click', function () {
+        tap();
+        if (!selectedOrder) return;
+        var target = 'Не требуется';
+        var map = { Stars: 'inp-stars', Premium: 'inp-prem', Gift: 'inp-gift', NFT: 'inp-nft', PUBG: 'inp-pubg' };
+        if (map[selectedOrder.category]) target = document.getElementById(map[selectedOrder.category]).value.trim();
+        if (selectedOrder.category !== 'Номер' && target.length < 3) {
+            alertMsg('Укажите получателя (@username или Player ID)');
+            return;
+        }
+        selectedOrder.target = target;
+        selectedOrder.userId = userId;
+        if (tg && tg.sendData) tg.sendData(JSON.stringify(selectedOrder));
+        else alertMsg('Откройте магазин из бота @vife_stars, чтобы отправить заказ');
+    });
+
+    document.getElementById('copyRef').addEventListener('click', function () {
+        tap();
+        var done = function () { alertMsg('Ссылка скопирована'); };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(refLink).then(done).catch(function () { alertMsg(refLink); });
+        } else alertMsg(refLink);
+    });
+
+    renderAll();
+})();
+</script>
+</body>
+</html>
         
