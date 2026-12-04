@@ -48,6 +48,8 @@
             padding: 16px;
             transition: transform 0.12s ease, background 0.12s ease;
             cursor: pointer;
+            -webkit-user-select: none;
+            user-select: none;
         }
         .glass-card:active { transform: scale(0.96); background: rgba(55, 60, 75, 0.75); }
         .icon-box { width: 42px; height: 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 22px; margin-bottom: 12px; }
@@ -84,6 +86,8 @@
         .list-item {
             background: var(--glass); backdrop-filter: blur(16px); border: 1px solid var(--glass-border);
             border-radius: 16px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; cursor: pointer;
+            -webkit-user-select: none;
+            user-select: none;
         }
         .list-item.selected, .grid-item.selected { border: 2px solid #3b82f6; background: rgba(59, 130, 246, 0.22); }
         .item-left { display: flex; align-items: center; gap: 12px; }
@@ -95,6 +99,8 @@
         .grid-item {
             background: var(--glass); backdrop-filter: blur(16px); border: 1px solid var(--glass-border);
             border-radius: 16px; padding: 12px 8px; text-align: center; cursor: pointer;
+            -webkit-user-select: none;
+            user-select: none;
         }
         .grid-emoji { font-size: 32px; margin-bottom: 8px; }
         .price-pill { background: rgba(0,0,0,0.45); padding: 4px 8px; border-radius: 10px; font-size: 12px; font-weight: 700; display: inline-block; }
@@ -129,7 +135,7 @@
                 <div class="user-name" id="userName">Покупатель</div>
             </div>
         </div>
-        <div class="card-pill">💳 Uzcard / visa / click / Humo</div>
+        <div class="card-pill">💳 Uzcard / Humo</div>
     </div>
 
     <div id="scr-home" class="screen active">
@@ -162,7 +168,7 @@
             <div class="glass-card" onclick="openSec('nums')">
                 <div class="icon-box ic-violet">📱</div>
                 <div class="card-title">Вирт. номера</div>
-                <div class="card-sub">20+ стран, telegram akk</div>
+                <div class="card-sub">40+ стран, SMS-коды</div>
             </div>
         </div>
     </div>
@@ -227,7 +233,7 @@
             <div class="input-label">1. Ваш @username для передачи NFT</div>
             <div class="input-row">
                 <input type="text" id="inp-nft" class="glass-input" placeholder="@username">
-                <button class="self-btn" onclick="fillSelf('inp-nft')">👤Себе</button>
+                <button class="self-btn" onclick="fillSelf('inp-nft')">👤 Себе</button>
             </div>
         </div>
         <div class="grid-2" id="list-nft"></div>
@@ -262,15 +268,11 @@
         <div class="list-col">
             <div class="glass-card">
                 <div class="card-title">⚡️ Как быстро приходят заказы?</div>
-                <div class="card-sub">Обычно выдача занимает 5–10 минут после отправки скриншота чека в бота @vife_stars.</div>
+                <div class="card-sub">Обычно выдача занимает 2–5 минут после отправки скриншота чека в бота @vife_stars.</div>
             </div>
             <div class="glass-card">
                 <div class="card-title">🔒 Нужен ли вход в аккаунт?</div>
                 <div class="card-sub">Нет, всё отправляется официально по вашему @username или Player ID.</div>
-            </div>
-            <div class="glass-card">
-                <div class="card-title">покупка не прошлась/не пришли звезды?</div>
-                <div class="card-sub">напишите в поддержку @vife_kkin, возврат средств, проблемы? все решим.</div>
             </div>
         </div>
     </div>
@@ -286,29 +288,25 @@
 
 <script>
     const tg = window.Telegram.WebApp;
+    tg.ready();          // ← ОБЯЗАТЕЛЬНО
     tg.expand();
 
+    // Заполняем имя пользователя
     if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
         const u = tg.initDataUnsafe.user;
         document.getElementById('userName').innerText = u.first_name + (u.username ? ` (@${u.username})` : '');
-        if (u.photo_url) document.getElementById('userAvatar').innerHTML = `<img src="${u.photo_url}">`;
+        if (u.photo_url) {
+            document.getElementById('userAvatar').innerHTML = `<img src="${u.photo_url}">`;
+        }
     }
 
-    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    // Звук нажатия (безопасно)
     function iosTap() {
-        if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
         try {
-            if (audioCtx.state === 'suspended') audioCtx.resume();
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(1100, audioCtx.currentTime);
-            osc.frequency.exponentialRampToValueAtTime(300, audioCtx.currentTime + 0.025);
-            gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
-            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.025);
-            osc.connect(gain); gain.connect(audioCtx.destination);
-            osc.start(); osc.stop(audioCtx.currentTime + 0.025);
-        } catch(e) {}
+            if (tg.HapticFeedback) {
+                tg.HapticFeedback.impactOccurred('light');
+            }
+        } catch (e) {}
     }
 
     const DATA = {
@@ -380,10 +378,21 @@
 
     let selectedOrder = null;
 
-    function fmt(num) { return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " сум"; }
+    function fmt(num) {
+        return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g,g, " ") + " сум";
+    }
 
     function renderAll() {
+        // Stars
         document.getElementById('list-stars').innerHTML = DATA.stars.map(x => `
             <div class="list-item" onclick="pickItem(this, 'Stars', '${x.name}', ${x.price})">
                 <div class="item-left"><span>⭐️</span><div class="item-name">${x.name}</div></div>
-              
+                <div class="item-price">${fmt(x.price)}</div>
+            </div>
+        `).join('');
+
+        // Premium
+        document.getElementById('list-prem').innerHTML = DATA.prem.map(x => `
+            <div class="list-item" onclick="pickItem(this, 'Premium', '${x.name}', ${x.price})">
+                <div class="item-
+                
