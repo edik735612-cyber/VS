@@ -129,7 +129,7 @@
                 <div class="user-name" id="userName">Покупатель</div>
             </div>
         </div>
-        <div class="card-pill">💳 Uzcard / Humo</div>
+        <div class="card-pill">💳 Uzcard / visa / click / Humo</div>
     </div>
 
     <div id="scr-home" class="screen active">
@@ -162,7 +162,7 @@
             <div class="glass-card" onclick="openSec('nums')">
                 <div class="icon-box ic-violet">📱</div>
                 <div class="card-title">Вирт. номера</div>
-                <div class="card-sub">40+ стран, SMS-коды</div>
+                <div class="card-sub">20+ стран, telegram akk</div>
             </div>
         </div>
     </div>
@@ -227,7 +227,7 @@
             <div class="input-label">1. Ваш @username для передачи NFT</div>
             <div class="input-row">
                 <input type="text" id="inp-nft" class="glass-input" placeholder="@username">
-                <button class="self-btn" onclick="fillSelf('inp-nft')">👤 Себе</button>
+                <button class="self-btn" onclick="fillSelf('inp-nft')">👤Себе</button>
             </div>
         </div>
         <div class="grid-2" id="list-nft"></div>
@@ -262,11 +262,15 @@
         <div class="list-col">
             <div class="glass-card">
                 <div class="card-title">⚡️ Как быстро приходят заказы?</div>
-                <div class="card-sub">Обычно выдача занимает 2–5 минут после отправки скриншота чека в бота @vife_stars.</div>
+                <div class="card-sub">Обычно выдача занимает 5–10 минут после отправки скриншота чека в бота @vife_stars.</div>
             </div>
             <div class="glass-card">
                 <div class="card-title">🔒 Нужен ли вход в аккаунт?</div>
                 <div class="card-sub">Нет, всё отправляется официально по вашему @username или Player ID.</div>
+            </div>
+            <div class="glass-card">
+                <div class="card-title">покупка не прошлась/не пришли звезды?</div>
+                <div class="card-sub">напишите в поддержку @vife_kkin, возврат средств, проблемы? все решим.</div>
             </div>
         </div>
     </div>
@@ -309,11 +313,11 @@
 
     const DATA = {
         stars: [
-            { name: "50 Stars", price: 12000 },
+            { name: "50 Stars", price: 11600 },
             { name: "100 Stars", price: 22000 },
             { name: "250 Stars", price: 55000 },
-            { name: "500 Stars", price: 110000 },
-            { name: "1000 Stars", price: 220000 }
+            { name: "500 Stars", price: 108000 },
+            { name: "1000 Stars", price: 215000 }
         ],
         prem: [
             { name: "Premium 3 мес", desc: "55 000 сум / мес", price: 165000 },
@@ -382,102 +386,4 @@
         document.getElementById('list-stars').innerHTML = DATA.stars.map(x => `
             <div class="list-item" onclick="pickItem(this, 'Stars', '${x.name}', ${x.price})">
                 <div class="item-left"><span>⭐️</span><div class="item-name">${x.name}</div></div>
-                <div class="item-price">${fmt(x.price)}</div>
-            </div>`).join('');
-
-        document.getElementById('list-prem').innerHTML = DATA.prem.map(x => `
-            <div class="list-item" onclick="pickItem(this, 'Premium', '${x.name}', ${x.price})">
-                <div class="item-left"><span>💎</span><div><div class="item-name">${x.name}</div><div class="item-desc">${x.desc}</div></div></div>
-                <div class="item-price">${fmt(x.price)}</div>
-            </div>`).join('');
-
-        document.getElementById('list-gift').innerHTML = DATA.gift.map(x => `
-            <div class="grid-item" onclick="pickItem(this, 'Gift', '${x.name}', ${x.price})">
-                <div class="grid-emoji">${x.emoji}</div>
-                <div class="price-pill">${fmt(x.price)}</div>
-            </div>`).join('');
-
-        document.getElementById('list-nft').innerHTML = DATA.nft.map(x => `
-            <div class="grid-item" style="padding:14px;" onclick="pickItem(this, 'NFT', '${x.name}', ${x.price})">
-                <div class="grid-emoji">${x.emoji}</div>
-                <div class="item-name" style="font-size:13px; margin-bottom:8px;">${x.name}</div>
-                <div class="price-pill" style="background:#3b82f6;">${fmt(x.price)}</div>
-            </div>`).join('');
-
-        document.getElementById('list-pubg').innerHTML = DATA.pubg.map(x => `
-            <div class="list-item" onclick="pickItem(this, 'PUBG', '${x.name}', ${x.price})">
-                <div class="item-left"><span>🎮</span><div class="item-name">${x.name}</div></div>
-                <div class="item-price">${fmt(x.price)}</div>
-            </div>`).join('');
-
-        document.getElementById('list-nums').innerHTML = DATA.nums.map(x => `
-            <div class="list-item" onclick="pickItem(this, 'Номер', 'Вирт. номер (${x[0]})', ${x[1]})">
-                <div class="item-name">${x[0]}</div>
-                <div class="item-price">${fmt(x[1])} ›</div>
-            </div>`).join('');
-    }
-
-    function openSec(sec) {
-        iosTap();
-        selectedOrder = null;
-        document.getElementById('buyBtn').style.display = 'none';
-        document.querySelectorAll('.selected').forEach(el => el.classList.remove('selected'));
-        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-        document.getElementById('scr-' + sec).classList.add('active');
-    }
-
-    function goHome() { openSec('home'); }
-
-    function fillSelf(inputId) {
-        iosTap();
-        const u = tg.initDataUnsafe?.user?.username;
-        if (u) document.getElementById(inputId).value = '@' + u;
-        else tg.showAlert('У вас не установлен @username в настройках Telegram');
-    }
-
-    function pickItem(el, category, name, price) {
-        iosTap();
-        document.querySelectorAll('.selected').forEach(item => item.classList.remove('selected'));
-        el.classList.add('selected');
-        selectedOrder = { category, name, price };
-        const btn = document.getElementById('buyBtn');
-        btn.innerText = `Купить ${name} • ${fmt(price)}`;
-        btn.style.display = 'block';
-    }
-
-    function selectCustomStars(val) {
-        const count = parseInt(val);
-        const btn = document.getElementById('buyBtn');
-        if (count >= 50 && count <= 20000) {
-            document.querySelectorAll('.selected').forEach(item => item.classList.remove('selected'));
-            const price = count * 220;
-            selectedOrder = { category: 'Stars', name: `${count} Stars`, price };
-            btn.innerText = `Купить ${count} Stars • ${fmt(price)}`;
-            btn.style.display = 'block';
-        } else {
-            btn.style.display = 'none';
-        }
-    }
-
-    function submitOrder() {
-        iosTap();
-        if (!selectedOrder) return;
-        let target = "Не требуется";
-        if (selectedOrder.category === 'Stars') target = document.getElementById('inp-stars').value.trim();
-        if (selectedOrder.category === 'Premium') target = document.getElementById('inp-prem').value.trim();
-        if (selectedOrder.category === 'Gift') target = document.getElementById('inp-gift').value.trim();
-        if (selectedOrder.category === 'NFT') target = document.getElementById('inp-nft').value.trim();
-        if (selectedOrder.category === 'PUBG') target = document.getElementById('inp-pubg').value.trim();
-
-        if (selectedOrder.category !== 'Номер' && target.length < 3) {
-            return tg.showAlert('Пожалуйста, укажите получателя (@username или Player ID)!');
-        }
-
-        selectedOrder.target = target;
-        tg.sendData(JSON.stringify(selectedOrder));
-    }
-
-    renderAll();
-</script>
-</body>
-</html>
+              
