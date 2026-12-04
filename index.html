@@ -462,17 +462,28 @@
         selectedOrder.target = target;
         selectedOrder.userId = userId;
 
-        var text = 'Заказ: ' + selectedOrder.category + ' — ' + selectedOrder.name +
-                   '\nПолучатель: ' + target +
-                   '\nСумма: ' + fmt(selectedOrder.price);
-        var url = 'https://t.me/' + shopUsername + '?text=' + encodeURIComponent(text);
+        var summary =
+            'Заказ: ' + selectedOrder.category + ' — ' + selectedOrder.name +
+            '\nПолучатель: ' + target +
+            '\nСумма: ' + fmt(selectedOrder.price) +
+            '\n\nПереходим в бота @' + botUsername + ' — нажмите «Запустить / Start», чтобы оформить заказ.';
+
+        // Компактный безопасный payload для /start (только латиница, цифры и _)
+        var cleanCat = String(selectedOrder.category).replace(/[^a-zA-Z0-9]/g, '') || 'Item';
+        var cleanTarget = String(target).replace(/[^a-zA-Z0-9_]/g, '').slice(0, 24) || 'self';
+        var payload = encodeURIComponent('ord_' + cleanCat + '_' + Math.round(selectedOrder.price) + '_' + cleanTarget);
+        var botUrl = 'https://t.me/' + botUsername + '?start=' + payload;
+
+        alertMsg(summary);
+
         try {
-            if (tg && tg.openTelegramLink) tg.openTelegramLink(url);
-            else window.open(url, '_blank');
+            if (tg && tg.openTelegramLink) tg.openTelegramLink(botUrl);
+            else window.open(botUrl, '_blank');
         } catch (e) {
-            alertMsg('Не удалось открыть чат. Напишите @' + shopUsername + ' вручную:\n\n' + text);
+            alertMsg('Не удалось открыть бота. Перейдите вручную в @' + botUsername);
         }
     });
+
 
     document.getElementById('copyRef').addEventListener('click', function () {
         tap();
